@@ -6,6 +6,7 @@ import org.xml.sax.InputSource;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
+import java.awt.image.BufferedImage;
 import java.io.StringReader;
 
 import static org.junit.jupiter.api.Assertions.fail;
@@ -13,6 +14,10 @@ import static org.junit.jupiter.api.Assertions.fail;
 final class RenderSupport {
 
     private static final String SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+    private static final int MIN_IMAGE_DIMENSION = 1;
+    private static final int MAX_IMAGE_DIMENSION = 8000;
+    private static final int MIN_CONTENT_PIXELS = 50;
 
     private static final DocumentBuilder SVG_DOCUMENT_BUILDER = createSvgDocumentBuilder();
 
@@ -34,6 +39,58 @@ final class RenderSupport {
         } catch (Exception e) {
             fail(id + ": invalid XML: " + e.getMessage());
         }
+    }
+
+    /** Content pixels use the same rule as {@link com.aresstack.Mermaid#autoCrop}. */
+    static void assertContentImage(String id, BufferedImage image) {
+        if (image == null) {
+            fail(id + ": image is null");
+        }
+        int width = image.getWidth();
+        int height = image.getHeight();
+        if (width < MIN_IMAGE_DIMENSION
+                || width > MAX_IMAGE_DIMENSION
+                || height < MIN_IMAGE_DIMENSION
+                || height > MAX_IMAGE_DIMENSION) {
+            fail(id + ": image dimensions out of range: " + width + "x" + height);
+        }
+        int contentPixels = 0;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (isContentPixel(image.getRGB(x, y))) {
+                    contentPixels++;
+                }
+            }
+        }
+        if (contentPixels < MIN_CONTENT_PIXELS) {
+            fail(id + ": too few content pixels: " + contentPixels);
+        }
+    }
+
+    static void assertRendered(String id, String svg, BufferedImage image) {
+        if (svg == null) {
+            fail(id + ": render returned null");
+        }
+        assertSvgDocument(id, svg);
+        if (image == null) {
+            fail(id + ": renderToImage returned null");
+        }
+        assertContentImage(id, image);
+    }
+
+    /**
+     * Same rule as private {@code isContentPixel} in {@link com.aresstack.Mermaid} used by
+     * {@link com.aresstack.Mermaid#autoCrop}.
+     */
+    private static boolean isContentPixel(int argb) {
+        int alpha = (argb >>> 24) & 0xFF;
+        if (alpha < 10) {
+            return false;
+        }
+        int red = (argb >> 16) & 0xFF;
+        int green = (argb >> 8) & 0xFF;
+        int blue = argb & 0xFF;
+        return red < 250 || green < 250 || blue < 250;
     }
 
     private static DocumentBuilder createSvgDocumentBuilder() {
