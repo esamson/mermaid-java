@@ -1,5 +1,6 @@
 package com.aresstack.mermaid.render;
 
+import com.aresstack.Mermaid;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
@@ -9,9 +10,10 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.awt.image.BufferedImage;
 import java.io.StringReader;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
-final class RenderSupport {
+public final class RenderSupport {
 
     private static final String SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
@@ -22,6 +24,14 @@ final class RenderSupport {
     private static final DocumentBuilder SVG_DOCUMENT_BUILDER = createSvgDocumentBuilder();
 
     private RenderSupport() {}
+
+    public static void assertRendersAndRasterizes(String id, String source) {
+        String svg = Mermaid.render(source);
+        assertNotNull(svg, id + ": render returned null");
+        BufferedImage image = Mermaid.renderToImage(source);
+        assertNotNull(image, id + ": renderToImage returned null");
+        assertRendered(id, svg, image);
+    }
 
     static void assertSvgDocument(String id, String svg) {
         if (svg == null) {
