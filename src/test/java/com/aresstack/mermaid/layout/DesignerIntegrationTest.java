@@ -231,8 +231,9 @@ class DesignerIntegrationTest {
         String cleaned = SvgHighlighter.clearHighlights(highlightedSvg);
         assertFalse(cleaned.contains("mmd-highlight-start"),
                 "Nach clearHighlights dürfen keine Marker mehr vorhanden sein");
-        assertFalse(cleaned.contains("drop-shadow"),
-                "Nach clearHighlights darf kein drop-shadow mehr vorhanden sein");
+        // Mermaid 12+ theme CSS may contain drop-shadow; assert our highlight filter is gone.
+        assertFalse(cleaned.contains("rgba(255,255,0,0.7)"),
+                "Nach clearHighlights darf kein Highlight-drop-shadow mehr vorhanden sein");
 
         System.out.println("✓ STEADY-Highlight für Node B + clearHighlights funktioniert");
     }

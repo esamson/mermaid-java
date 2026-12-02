@@ -301,6 +301,8 @@ public final class SourceEditBridge {
      */
     static String stripSvgPrefix(String id) {
         if (id == null || id.isEmpty()) return id;
+        // Mermaid 12+: mmd-1-flowchart-A-0 → flowchart-A-0
+        id = id.replaceFirst("^mmd-\\d+-", "");
         // entity-Name-N, state-Name-N, flowchart-Name-N, classId-Name-N
         String[] prefixes = {"entity-", "state-", "flowchart-", "classId-"};
         for (String prefix : prefixes) {

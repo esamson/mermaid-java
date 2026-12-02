@@ -4,7 +4,7 @@ Renders Mermaid diagram code to SVG in pure Java via GraalJS.
 
 ## Mermaid-Version
 
-Aktuell gebündelt: **Mermaid 11.4.1** (ESM → IIFE via esbuild).
+Aktuell gebündelt: **Mermaid 12.4.1** (ESM → IIFE via esbuild).
 
 Das Bundle wird erzeugt über `js-bundle/`:
 
@@ -101,7 +101,7 @@ wendet folgende DOM-Level-Fixes an:
 | Datei | Zweck |
 |-------|-------|
 | `browser-shim.js` | Minimales Browser-Umfeld für GraalJS (DOM, CSS, Selektoren) |
-| `mermaid.min.js` | Mermaid 11.4.1 IIFE-Bundle (generiert via esbuild, nicht eingecheckt) |
+| `mermaid.min.js` | Mermaid 12.4.1 IIFE-Bundle (generiert via esbuild, nicht eingecheckt) |
 
 ### Integration in app
 

@@ -2,7 +2,7 @@
  * browser-shim.js — Minimal browser-like environment for running Mermaid inside GraalJS.
  *
  * This shim provides enough of the window/document/navigator API surface
- * so that mermaid.min.js (IIFE build, v11.x) can load and initialize.
+ * so that mermaid.min.js (IIFE build, v12.x) can load and initialize.
  * It is NOT a general-purpose browser polyfill.
  */
 
@@ -2635,10 +2635,32 @@ window.performance = {
     getEntriesByType: function() { return []; }
 };
 
-// ── CSS / StyleSheet stubs ──────────────────────────────────────────────────
-window.CSSStyleSheet = function() { this.cssRules = []; };
-window.CSSStyleSheet.prototype.insertRule = function(rule, idx) { this.cssRules.splice(idx || 0, 0, rule); return idx || 0; };
-window.CSSStyleSheet.prototype.deleteRule = function(idx) { this.cssRules.splice(idx, 1); };
+// ── CSSStyleSheet (Mermaid 12+ createCssStyles) ─────────────────────────────
+// Must be a top-level var — Mermaid references CSSStyleSheet directly, not via window.
+function _makeCssRule(cssText) {
+    return { cssText: cssText, style: { length: 0, cssText: '' } };
+}
+function CSSStyleSheet() { this.cssRules = []; }
+CSSStyleSheet.prototype.insertRule = function(rule, idx) {
+    var index = (idx === undefined || idx === null) ? this.cssRules.length : idx;
+    this.cssRules.splice(index, 0, _makeCssRule(rule));
+    return index;
+};
+CSSStyleSheet.prototype.deleteRule = function(idx) { this.cssRules.splice(idx, 1); };
+CSSStyleSheet.prototype.replaceSync = function(text) {
+    this.cssRules = [];
+    if (!text) return;
+    var re = /([^{}]+)\{([^{}]*)\}/g;
+    var m;
+    while ((m = re.exec(text)) !== null) {
+        var ruleText = m[0].trim();
+        if (ruleText) this.cssRules.push(_makeCssRule(ruleText));
+    }
+    if (this.cssRules.length === 0 && String(text).trim()) {
+        this.cssRules.push(_makeCssRule(String(text).trim()));
+    }
+};
+window.CSSStyleSheet = CSSStyleSheet;
 
 // ── Standard JS built-ins on window (some libs access via window.X) ─────────
 window.Error = Error;
@@ -2712,7 +2734,7 @@ window.decodeURIComponent = decodeURIComponent;
 window.encodeURI = encodeURI;
 window.decodeURI = decodeURI;
 
-// ── APIs required by Mermaid 11+ ─────────────────────────────────────────────
+// ── APIs required by Mermaid 11+ / 12+ ───────────────────────────────────────
 
 // Intl — GraalJS does not provide the Intl API by default.
 // Mermaid 11+ uses Intl.Segmenter in SplitTextToChars() for grapheme cluster splitting.

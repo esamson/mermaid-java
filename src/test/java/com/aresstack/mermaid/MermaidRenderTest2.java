@@ -30,7 +30,7 @@ import java.util.Map;
  * Class, State, ER, User Journey, Gantt, Pie, Quadrant, Git Graph,
  * Timeline, Sankey, XY Chart, Block, Packet, Kanban, Architecture.
  * <p>
- * Requires Mermaid â‰¥ 11.1.0 (bundled: 11.13.0).
+ * Requires Mermaid ≥ 11.1.0 (bundled: 12.4.1).
  */
 public final class MermaidRenderTest2 {
 
