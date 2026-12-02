@@ -287,8 +287,8 @@ public final class Mermaid {
     }
 
     /**
-     * Strip CSS properties that crash Batik's CSSEngine
-     * (alignment-baseline, dominant-baseline).
+     * Strip CSS properties and SVG filter markup that crash Batik's parser
+     * (alignment-baseline, dominant-baseline, Mermaid 12 {@code feDropShadow}, etc.).
      */
     private static String sanitizeForBatik(String svg) {
         boolean changed = false;
@@ -302,6 +302,15 @@ public final class Mermaid {
             svg = svg.replaceAll("\\s+dominant-baseline\\s*=\\s*\"[^\"]*\"", "");
             svg = svg.replaceAll("\\s+dominant-baseline\\s*=\\s*'[^']*'", "");
             svg = svg.replaceAll("dominant-baseline\\s*:\\s*[^;\"'}<]+[;]?", "");
+            changed = true;
+        }
+        if (svg.contains("filter")) {
+            svg = svg.replaceAll("(?is)<feDropShadow\\b[^>]*/>", "");
+            svg = svg.replaceAll("(?is)<feDropShadow\\b[^>]*>.*?</feDropShadow>", "");
+            svg = svg.replaceAll("(?is)<filter\\b[^>]*>.*?</filter>", "");
+            svg = svg.replaceAll("\\s*filter\\s*=\\s*\"[^\"]*\"", "");
+            svg = svg.replaceAll("\\s*filter\\s*=\\s*'[^']*'", "");
+            svg = svg.replaceAll("filter\\s*:\\s*[^;\"'}<]+[;]?", "");
             changed = true;
         }
         if (changed) {

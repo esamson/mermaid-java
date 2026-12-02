@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **Bundled Mermaid 11.4.1 → 12.4.1** — rebuilt `mermaid.min.js` via `js-bundle/`
+
+### Fixed
+
+- **`CSSStyleSheet` polyfill** — Mermaid 12 uses constructible stylesheets (`new CSSStyleSheet`, `replaceSync`); extended `browser-shim.js` for GraalJS
+- **Layout extraction** — strip `mmd-N-` diagram prefix from SVG element ids (Mermaid 12 naming)
+
+---
+
 ## [0.3.0-beta.1] — 2026-09-03
 
 ### Changed

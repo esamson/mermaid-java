@@ -50,6 +50,9 @@ public final class DiagramLayoutExtractor {
     private static final Pattern TRANSLATE_PATTERN = Pattern.compile(
             "translate\\(\\s*(-?[\\d.]+)\\s*[,\\s]\\s*(-?[\\d.]+)\\s*\\)");
 
+    /** Mermaid 12+ prefixes element ids with the render id, e.g. {@code mmd-1-flowchart-A-0}. */
+    private static final Pattern MERMAID_ID_PREFIX = Pattern.compile("^mmd-\\d+-");
+
     /** Flowchart node id: {@code flowchart-NodeName-123} → NodeName */
     private static final Pattern FLOWCHART_ID = Pattern.compile("^flowchart-(.+?)(?:-\\d+)?$");
 
@@ -220,10 +223,11 @@ public final class DiagramLayoutExtractor {
         String logicalId = svgId;
         String kind = "node";
 
-        Matcher fm = FLOWCHART_ID.matcher(svgId);
-        Matcher cm = CLASS_ID.matcher(svgId);
-        Matcher em = ENTITY_ID.matcher(svgId);
-        Matcher sm = STATE_ID.matcher(svgId);
+        String idForParsing = stripMermaidIdPrefix(svgId);
+        Matcher fm = FLOWCHART_ID.matcher(idForParsing);
+        Matcher cm = CLASS_ID.matcher(idForParsing);
+        Matcher em = ENTITY_ID.matcher(idForParsing);
+        Matcher sm = STATE_ID.matcher(idForParsing);
 
         if (fm.matches()) {
             logicalId = fm.group(1);
@@ -769,11 +773,12 @@ public final class DiagramLayoutExtractor {
             // Use data-id if available, otherwise fall back to id
             String edgeDataId = attr(path, "data-id");
             if (edgeDataId.isEmpty()) edgeDataId = pathId;
+            String edgeIdForParsing = stripMermaidIdPrefix(edgeDataId);
 
             // Parse source/target from the edge id
             String sourceId = "";
             String targetId = "";
-            Matcher edgeMatcher = EDGE_PATH_ID.matcher(edgeDataId);
+            Matcher edgeMatcher = EDGE_PATH_ID.matcher(edgeIdForParsing);
             if (edgeMatcher.matches()) {
                 String rawSource = edgeMatcher.group(1);
                 String rawTarget = edgeMatcher.group(2);
@@ -781,7 +786,7 @@ public final class DiagramLayoutExtractor {
                 targetId = resolveNodeId(rawTarget, svgIdToLogicalId);
             } else {
                 // Try class diagram pattern: id_Source_Target_N
-                Matcher classEdgeMatcher = CLASS_EDGE_ID.matcher(edgeDataId);
+                Matcher classEdgeMatcher = CLASS_EDGE_ID.matcher(edgeIdForParsing);
                 if (classEdgeMatcher.matches()) {
                     String combined = classEdgeMatcher.group(1); // e.g. "Kunde_Bestellung"
                     String[] resolved = resolveClassEdgeEndpoints(combined, svgIdToLogicalId);
@@ -1060,7 +1065,7 @@ public final class DiagramLayoutExtractor {
         // Try to extract source/target from the edge id: L-Source-Target-0
         String sourceId = "";
         String targetId = "";
-        Matcher edgeMatcher = EDGE_PATH_ID.matcher(svgId);
+        Matcher edgeMatcher = EDGE_PATH_ID.matcher(stripMermaidIdPrefix(svgId));
         if (edgeMatcher.matches()) {
             String rawSource = edgeMatcher.group(1);
             String rawTarget = edgeMatcher.group(2);
@@ -1156,14 +1161,27 @@ public final class DiagramLayoutExtractor {
      * to a logical node id.  Falls back to the raw value.
      */
     private static String resolveNodeId(String raw, Map<String, String> svgIdToLogicalId) {
-        // Direct lookup
+        if (raw == null || raw.isEmpty()) return raw;
+
+        raw = stripMermaidIdPrefix(raw);
+
+        // Direct lookup (full svg id including mmd-N- prefix)
         if (svgIdToLogicalId.containsKey(raw)) return svgIdToLogicalId.get(raw);
+
+        // Lookup with diagram instance prefix restored
+        for (Map.Entry<String, String> entry : svgIdToLogicalId.entrySet()) {
+            if (stripMermaidIdPrefix(entry.getKey()).equals(raw)) {
+                return entry.getValue();
+            }
+        }
 
         // Try with common prefixes
         for (Map.Entry<String, String> entry : svgIdToLogicalId.entrySet()) {
             String svgIdKey = entry.getKey();
+            String strippedKey = stripMermaidIdPrefix(svgIdKey);
             // Match if the SVG id contains the raw value
-            if (svgIdKey.contains("-" + raw + "-") || svgIdKey.endsWith("-" + raw)) {
+            if (svgIdKey.contains("-" + raw + "-") || svgIdKey.endsWith("-" + raw)
+                    || strippedKey.contains("-" + raw + "-") || strippedKey.endsWith("-" + raw)) {
                 return entry.getValue();
             }
         }
@@ -1173,6 +1191,11 @@ public final class DiagramLayoutExtractor {
             return raw.substring("flowchart-".length()).replaceAll("-\\d+$", "");
         }
         return raw;
+    }
+
+    private static String stripMermaidIdPrefix(String svgId) {
+        if (svgId == null || svgId.isEmpty()) return svgId;
+        return MERMAID_ID_PREFIX.matcher(svgId).replaceFirst("");
     }
 
     private static String extractEdgeLabel(Element edgePathG) {

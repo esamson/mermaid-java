@@ -182,7 +182,7 @@ These diagrams are **rendered correctly** and layout extraction provides node/ed
 | Radar (`radar-beta`) | ❌ | experimental |
 | Treemap (`treemap-beta`) | ❌ | experimental |
 ## Mermaid Version
-Currently bundled: **Mermaid 11.4.1** (ESM → IIFE via esbuild).
+Currently bundled: **Mermaid 12.4.1** (ESM → IIFE via esbuild).
 The bundle is built from `js-bundle/`:
 ```bash
 cd js-bundle && npm install && npm run bundle
@@ -209,4 +209,4 @@ Requires Java 17 JDK or newer.
 ## License
 This project is licensed under the [MIT License](LICENSE).
 ### Bundled third-party software
-This JAR includes a bundled copy of [Mermaid.js](https://github.com/mermaid-js/mermaid) (v11.4.1), which is licensed separately under the **MIT License**, Copyright © Knut Sveidqvist. See the [Mermaid license](https://github.com/mermaid-js/mermaid/blob/develop/LICENSE) for details.
+This JAR includes a bundled copy of [Mermaid.js](https://github.com/mermaid-js/mermaid) (v12.4.1), which is licensed separately under the **MIT License**, Copyright © Knut Sveidqvist. See the [Mermaid license](https://github.com/mermaid-js/mermaid/blob/develop/LICENSE) for details.
